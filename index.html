@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Follow-Up Scripts | Close More Deals</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; padding: 20px; color: #fff; }
+        .container { max-width: 700px; margin: 0 auto; }
+        h1 { text-align: center; margin-bottom: 8px; font-size: 1.6rem; }
+        .subtitle { text-align: center; color: #888; margin-bottom: 24px; font-size: 0.9rem; }
+        
+        .section { background: #1e1e2e; border-radius: 12px; padding: 20px; margin-bottom: 16px; border: 1px solid #333; }
+        .section h2 { color: #00d4aa; margin-bottom: 16px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+        
+        label { display: block; color: #aaa; margin-bottom: 8px; font-size: 0.85rem; }
+        select, input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #252540; color: #fff; font-size: 1rem; margin-bottom: 16px; }
+        select:focus, input:focus { outline: none; border-color: #00d4aa; }
+        
+        .script-card { background: #252540; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+        .script-card h3 { color: #ffdd57; font-size: 0.95rem; margin-bottom: 8px; }
+        .script-text { color: #ddd; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; }
+        
+        .copy-btn { background: #00d4aa; color: #000; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-top: 8px; }
+        .copy-btn:hover { background: #00e6b8; }
+        .copy-btn.copied { background: #4ade80; }
+        
+        .channel-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+        .channel-tab { flex: 1; padding: 10px; border: 2px solid #444; border-radius: 8px; background: #222; color: #aaa; cursor: pointer; text-align: center; font-size: 0.9rem; transition: all 0.2s; }
+        .channel-tab.active { border-color: #00d4aa; background: #00d4aa20; color: #00d4aa; }
+        
+        .tip-box { background: #2a2a40; border-left: 3px solid #ffdd57; padding: 12px; margin-top: 16px; border-radius: 0 8px 8px 0; }
+        .tip-box p { color: #bbb; font-size: 0.85rem; margin: 4px 0; }
+        .tip-box strong { color: #ffdd57; }
+        
+        .quick-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .quick-btn { padding: 8px 12px; border: 1px solid #444; border-radius: 6px; background: #2a2a3e; color: #ccc; cursor: pointer; font-size: 0.8rem; }
+        .quick-btn:hover { border-color: #00d4aa; color: #00d4aa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Follow-Up Scripts</h1>
+        <p class="subtitle">Nurture leads, bring them back, close more deals</p>
+        
+        <div class="section">
+            <h2>👤 Customer Situation</h2>
+            <div class="quick-actions">
+                <button class="quick-btn" onclick="setCustomer('just-browsing')">Just Browsing</button>
+                <button class="quick-btn" onclick="setCustomer('tested-loved')">Loved the Mattress</button>
+                <button class="quick-btn" onclick="setCustomer('price-concern')">Concerned on Price</button>
+                <button class="quick-btn" onclick="setCustomer('needs-spouse')">Needs Spouse</button>
+                <button class="quick-btn" onclick="setCustomer('financing')">Asked About Financing</button>
+            </div>
+            
+            <label>Customer Type</label>
+            <select id="customerType" onchange="updateScripts()">
+                <option value="first-shopper">First-time Shopper</option>
+                <option value="upgrade">Upgrading from Old Mattress</option>
+                <option value="replacement">Replacement Shopper</option>
+                <option value="referral">Referral Customer</option>
+            </select>
+            
+            <label>Last Interaction</label>
+            <select id="interaction" onchange="updateScripts()">
+                <option value="just-arrived">Just Arrived</option>
+                <option value="tested-mattress">Tried a Mattress</option>
+                <option value="asked-price">Asked About Price</option>
+                <option value="asked-financing">Asked About Financing</option>
+                <option value="left-without">Left Without Buying</option>
+            </select>
+            
+            <label>Communication Channel</label>
+            <div class="channel-tabs">
+                <div class="channel-tab active" onclick="setChannel('text', this)">📱 Text</div>
+                <div class="channel-tab" onclick="setChannel('call', this)">📞 Call</div>
+                <div class="channel-tab" onclick="setChannel('email', this)">✉️ Email</div>
+            </div>
+        </div>
+        
+        <div class="section" id="scripts-section">
+            <h2>✍️ Your Scripts</h2>
+            <div id="scripts"></div>
+        </div>
+        
+        <div class="tip-box">
+            <p><strong>💡 Pro Tip:</strong> Send follow-ups within 2 hours — 10x more likely to convert!</p>
+            <p><strong>⏰ Best times:</strong> Tue-Thu 10am-12pm or 4pm-6pm</p>
+            <p><strong>📋 Always:</strong> Use their name, reference what they tried, include one specific benefit</p>
+        </div>
+    </div>
+    
+    <script>
+        let currentChannel = 'text';
+        let currentCustomer = null;
+        
+        const scripts = {
+            text: {
+                'first-shopper': {
+                    'just-arrived': "Hey [NAME]! Excited to meet you today. Come on in and I'll help you find your perfect sleep solution. What brings you in? 😴",
+                    'tested-mattress': "Hey [NAME]! Loved having you in today. That [MATTRESS NAME] felt amazing, right? Let me know if you have any questions — I'm here to help you sleep better!",
+                    'asked-price': "Hey [NAME]! Thanks for asking about pricing. I wanted to make sure you got the best deal — come back and let's talk options!",
+                    'asked-financing': "Hey [NAME]! Great news on financing — we have 0% APR for 48 months! Want me to run some numbers for you?",
+                    'left-without': "Hey [NAME], hope you found what you were looking for! If not, I'm here — stop back anytime or text me questions."
+                },
+                'upgrade': {
+                    'just-arrived': "Hey [NAME]! Ready to upgrade that old mattress? You'll be amazed at the difference — let's find you something incredible!",
+                    'tested-mattress': "Hey [NAME]! That [MATTRESS NAME] is a game-changer, right? Way better than your [OLD TYPE]. Let's get you sleeping like royalty!",
+                    'asked-price': "Hey [NAME] — I know price matters. I found a couple options that give you the best sleep for your budget. Want me to pull them up?",
+                    'asked-financing': "Hey [NAME]! $X/mo gets you the BEST sleep of your life. That's less than your morning coffee — let's make it happen!",
+                    'left-without': "Hey [NAME]! Don't settle for mediocre sleep. That [MATTRESS NAME] is still waiting for you — come back and try it again!"
+                },
+                'replacement': {
+                    'just-arrived': "Hey [NAME]! Time to replace that worn-out mattress. I'll help you find something perfect — what have you been sleeping on?",
+                    'tested-mattress': "Hey [NAME]! That [MATTRESS NAME] solves the [ISSUE] issue you mentioned. It's literally made for your situation!",
+                    'asked-price': "Hey [NAME] — I found a few options at different price points. Come back and let's find what works for YOU.",
+                    'asked-financing': "Hey [NAME]! 0% APR for 48 months means you can pay as little as $X/month. Sleep better NOW, pay later!",
+                    'left-without': "Hey [NAME]! Your back (and your sleep) will thank you. That [MATTRESS NAME] — I really think it's the one for you."
+                },
+                'referral': {
+                    'just-arrived': "Hey [NAME]! [FRIEND] told me you'd be coming in — they RAVE about their mattress. Let's find you the same magic!",
+                    'tested-mattress': "Hey [NAME]! [FRIEND] was right about that [MATTRESS NAME], wasn't they? You're in good hands — let's close this deal!",
+                    'asked-price': "Hey [NAME]! Since [FRIEND] referred you, let me see what special I can do on pricing. Come back and let's talk!",
+                    'asked-financing': "Hey [NAME]! Friends don't let friends sleep poorly. Let's get you financed at 0% — [FRIEND] already got sorted!",
+                    'left-without': "Hey [NAME]! [FRIEND] will ask how it went — let's make sure it's a success story! Come back when ready."
+                }
+            },
+            call: {
+                'first-shopper': {
+                    'just-arrived': "Hi [NAME], this is [YOUR NAME] from Mattress Firm. Just wanted to welcome you in! Let me know if you need help finding anything.",
+                    'tested-mattress': "Hi [NAME], this is [YOUR NAME]. Loved having you in today! That [MATTRESS NAME] — it's one of our top sellers for a reason. Any questions I can answer?",
+                    'asked-price': "Hi [NAME], this is [YOUR NAME]. I wanted to follow up on our pricing conversation. I actually found a couple options that might work better for your budget. When can you come back?",
+                    'asked-financing': "Hi [NAME], it's [YOUR NAME]. I ran some numbers — you qualify for 0% APR for 48 months! That puts your monthly payment around $X. Want to lock it in?",
+                    'left-without': "Hi [NAME], it's [YOUR NAME] from Mattress Firm. I noticed you left — no pressure, but I'd love to answer any questions. What's the best way to help you decide?"
+                },
+                'upgrade': {
+                    'just-arrived': "Hi [NAME], this is [YOUR NAME]. Ready to upgrade that old mattress? I have a few things I think you'll love. When can you come in?",
+                    'tested-mattress': "Hi [NAME], it's [YOUR NAME]. That [MATTRESS NAME] felt great, didn't it? It's a huge upgrade from [OLD MATTRESS]. Want to move forward?",
+                    'asked-price': "Hi [NAME], I was thinking about you. I found some options that give you premium comfort at a better price point. Can you come by tomorrow?",
+                    'asked-financing': "Hi [NAME], I've got great news — your monthly payment can be as low as $X with 0% financing. That's less than [EXPENSIVE ITEM]. Should we finalize?",
+                    'left-without': "Hi [NAME], it's [YOUR NAME]. I know upgrading is a big decision. What would help you feel confident? I'm here to help."
+                },
+                'replacement': {
+                    'just-arrived': "Hi [NAME], this is [YOUR NAME]. Sorry to hear your old mattress isn't cutting it anymore. I have exactly what you need. When can you come in?",
+                    'tested-mattress': "Hi [NAME], it's [YOUR NAME]. That [MATTRESS NAME] addresses everything you mentioned — the [SPECIFIC BENEFIT] is perfect for your needs.",
+                    'asked-price': "Hi [NAME], I want to make sure you get the best value. I put together a few options — can you stop by so I can walk you through them?",
+                    'asked-financing': "Hi [NAME], great news on financing — you qualify for 0% APR for 48 months. Your payment would be around $X/month. Let's get you sleeping better!",
+                    'left-without': "Hi [NAME], it's [YOUR NAME]. I don't want you to settle for another bad night's sleep. What's holding you back? Let's talk."
+                },
+                'referral': {
+                    'just-arrived': "Hi [NAME], this is [YOUR NAME]. [FRIEND] told me you'd be stopping by — they absolutely love their mattress. I'll take great care of you!",
+                    'tested-mattress': "Hi [NAME], [FRIEND] was spot on about that [MATTRESS NAME], right? They said the same thing! Ready to join the good sleep club?",
+                    'asked-price': "Hi [NAME], since [FRIEND] referred you, I want to take extra good care of you on price. Let me show you some options.",
+                    'asked-financing': "Hi [NAME], [FRIEND] already went through financing — they were thrilled with the process. Want me to set you up the same way?",
+                    'left-without': "Hi [NAME], [FRIEND] is going to ask how it went! Let's make sure it's a great story. What do you need to feel ready?"
+                }
+            },
+            email: {
+                'first-shopper': {
+                    'just-arrived': "Subject: Welcome to Mattress Firm! 🛏️\n\nHi [NAME],\n\nThanks for stopping by! I'm [YOUR NAME], your Sleep Expert. Whether you're looking for the softest cloud or the firmest support — I got you.\n\nQuick question: what matters most to you in a mattress? Comfort? Price? Warranty?\n\nReply and let me know — I'll have options ready.\n\nSee you soon,\n[YOUR NAME]\nMattress Firm",
+                    'tested-mattress': "Subject: [MATTRESS NAME] — That's The One? 😴\n\nHi [NAME],\n\nGreat meeting you today! I could tell you really liked the [MATTRESS NAME]. It's one of our favorites — the [FEATURE] really makes a difference.\n\nQuestions? Financing options? I'm here.\n\nSleep well,\n[YOUR NAME]\nMattress Firm",
+                    'asked-price': "Subject: Your Best Mattress Options 📝\n\nHi [NAME],\n\nThanks for the great conversation! I wanted to follow up on pricing. I put together a few options that give you the most value.\n\nCome back in and I'll walk you through them — no pressure, just information.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-financing': "Subject: Your Sleep, Your Payment 💰\n\nHi [NAME],\n\nGreat news — you qualify for 0% APR financing for 48 months! That means your monthly payment could be as low as $X.\n\nBetter sleep for less than your daily coffee. Let's make it happen.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'left-without': "Subject: Don't Give Up on Better Sleep 💤\n\nHi [NAME],\n\nI noticed you left today — no worries at all. I just want to make sure you find what you're looking for.\n\nIf any questions come up, reply to this or text me directly. I'm here to help you sleep better!\n\nBest,\n[YOUR NAME]\nMattress Firm"
+                },
+                'upgrade': {
+                    'just-arrived': "Subject: Time for an Upgrade? ⭐\n\nHi [NAME],\n\nExcited to help you upgrade from that old mattress! New mattress technology is incredible — you're going to love the difference.\n\nLet me know what you're hoping to improve in your sleep, and I'll have suggestions ready.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'tested-mattress': "Subject: Goodbye Old Mattress, Hello Sleep Heaven 🛏️\n\nHi [NAME],\n\nThat [MATTRESS NAME] was a revelation, right? Upgrading from [OLD TYPE] is like going from dial-up to fiber.\n\nReady to make the switch?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-price': "Subject: Best Upgrade Options for Your Budget 💵\n\nHi [NAME],\n\nI get it — you want the best value. I found a few mattresses that give you premium comfort without the premium price tag.\n\nCome by and I'll show you.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-financing': "Subject: Sleep Better for Less Than You Think 💳\n\nHi [NAME],\n\n$X/month gets you the BEST sleep of your life. That's less than [COMPARISON]. 0% financing makes it easy.\n\nLet's do this.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'left-without': "Subject: Your Back Will Thank You 🏆\n\nHi [NAME],\n\nThat old mattress is holding you back. The [MATTRESS NAME] is still waiting — and it's exactly what you need.\n\nThink about it. I'm here when you're ready.\n\nBest,\n[YOUR NAME]\nMattress Firm"
+                },
+                'replacement': {
+                    'just-arrived': "Subject: Time for Something New ✨\n\nHi [NAME],\n\nReplacing an old mattress is one of the best things you can do for your health. I'll help you find the perfect match.\n\nWhat issues are you having with your current mattress?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'tested-mattress': "Subject: Found Your Match? 🔍\n\nHi [NAME],\n\nThat [MATTRESS NAME] solves [SPECIFIC ISSUE]. It's literally made for your situation.\n\nReady to get better sleep?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-price': "Subject: Your Replacement Options 📋\n\nHi [NAME],\n\nI put together a few replacement options at different price points. Come in and let's find what works.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-financing': "Subject: Easy Payments for Better Sleep 💤\n\nHi [NAME],\n\n0% APR for 48 months — your payment could be around $X/month. Better sleep is within reach.\n\nLet's go.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'left-without': "Subject: Don't Settle for Bad Sleep 😴\n\nHi [NAME],\n\nI know replacing a mattress is a big decision. But bad sleep affects everything — energy, mood, health.\n\nI'm here when you're ready.\n\nBest,\n[YOUR NAME]\nMattress Firm"
+                },
+                'referral': {
+                    'just-arrived': "Subject: [FRIEND] Sent You to the Best! 🎉\n\nHi [NAME],\n\n[FRIEND] told me you'd be coming in — they absolutely LOVE their mattress. I'm going to take great care of you!\n\nWhat are you looking for in a mattress?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'tested-mattress': "Subject: [FRIEND] Was Right! ⭐\n\nHi [NAME],\n\n[FRIEND] said you'd love the [MATTRESS NAME] — and they were right! You've got great taste.\n\nReady to get the same amazing sleep?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-price': "Subject: Special Treatment for Friends of [FRIEND] 💫\n\nHi [NAME],\n\nSince [FRIEND] referred you, I want to make sure you get extra attention on pricing. Come in and I'll show you what's possible.\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'asked-financing': "Subject: [FRIEND] Already Got Sorted — Your Turn! 🎁\n\nHi [NAME],\n\n[FRIEND] went through financing and said it was super easy. Want me to set you up the same way?\n\nBest,\n[YOUR NAME]\nMattress Firm",
+                    'left-without': "Subject: [FRIEND] Is Waiting to Hear About You 😊\n\nHi [NAME],\n\n[FRIEND] is going to ask how it went! Let's make sure it's a great success story. What do you need to move forward?\n\nI'm here,\n[YOUR NAME]\nMattress Firm"
+                }
+            }
+        };
+        
+        function setCustomer(type) {
+            currentCustomer = type;
+            document.getElementById('customerType').value = type;
+            updateScripts();
+        }
+        
+        function setChannel(channel, el) {
+            currentChannel = channel;
+            document.querySelectorAll('.channel-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            updateScripts();
+        }
+        
+        function updateScripts() {
+            const customerType = document.getElementById('customerType').value;
+            const interaction = document.getElementById('interaction').value;
+            const channel = currentChannel;
+            
+            const scriptData = scripts[channel][customerType][interaction];
+            const scriptsDiv = document.getElementById('scripts');
+            
+            scriptsDiv.innerHTML = `
+                <div class="script-card">
+                    <h3>Follow-Up Message</h3>
+                    <div class="script-text">${scriptData}</div>
+                    <button class="copy-btn" onclick="copyScript(this, \`${scriptData.replace(/`/g, '\\`').replace(/\$/g, '\\$')}\`)">Copy to Clipboard</button>
+                </div>
+            `;
+        }
+        
+        function copyScript(btn, text) {
+            // Replace placeholders with generic
+            const finalText = text
+                .replace(/\[NAME\]/g, 'there')
+                .replace(/\[YOUR NAME\]/g, 'Josh')
+                .replace(/\[MATTRESS NAME\]/g, 'the mattress')
+                .replace(/\[FRIEND\]/g, 'your friend')
+                .replace(/\[OLD TYPE\]/g, 'your current mattress')
+                .replace(/\[ISSUE\]/g, 'sleep')
+                .replace(/\[FEATURE\]/g, 'comfort layer')
+                .replace(/\[SPECIFIC BENEFIT\]/g, 'support')
+                .replace(/\[SPECIFIC ISSUE\]/g, 'your sleep issues')
+                .replace(/\[EXPENSIVE ITEM\]/g, 'a daily latte')
+                .replace(/\[COMPARISON\]/g, 'a daily coffee')
+                .replace(/\$X/g, '$50');
+            
+            navigator.clipboard.writeText(finalText).then(() => {
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy to Clipboard';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        updateScripts();
+    </script>
+</body>
+</html>
